@@ -1,6 +1,6 @@
 services:
   yotube:
-    image: ghcr.io/kinsoi/yotube:latest
+    image: ghcr.io/efficiencynerd/yotube:latest
     build: .
     container_name: yotube
     restart: unless-stopped
