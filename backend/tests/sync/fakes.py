@@ -99,6 +99,8 @@ class FakeIcons:
     def __init__(self) -> None:
         self.calls: list[str] = []
 
-    async def pick(self, title: str, artist: str, color: str) -> IconChoice | None:
+    async def pick(
+        self, title: str, artist: str, color: str, thumbnail_url: str | None = None
+    ) -> IconChoice | None:
         self.calls.append(title)
         return IconChoice(f"icon-{title}", f"https://i/{title}.png")

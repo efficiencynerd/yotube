@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -16,6 +17,9 @@ class Settings(BaseSettings):
     allowed_hosts: str = ""
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-haiku-5-5"
+    # "library": icons from Yoto's icon library; "album_art": 16x16 icons made from each
+    # song's album art (falls back to the library when a song has no usable thumbnail).
+    icon_source: Literal["library", "album_art"] = "library"
     sync_cron: str = "0 3 * * *"
     tz: str = "Europe/Paris"
     data_dir: Path = Path("/data")

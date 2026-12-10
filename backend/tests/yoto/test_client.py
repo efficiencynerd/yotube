@@ -261,3 +261,23 @@ async def test_upload_audio_streams_the_file_with_a_content_length(
     assert received["body"] == payload
     assert headers["Content-Length"] == str(len(payload))
     assert "transfer-encoding" not in headers
+
+
+@respx.mock
+async def test_upload_icon_builds_url_when_yoto_already_had_the_image(client) -> None:
+    respx.post(f"{API}/media/displayIcons/user/me/upload").mock(
+        return_value=httpx.Response(200, json={"displayIcon": {"mediaId": "m9", "url": {}}})
+    )
+    icon = await client.upload_icon(b"png", "x.png")
+    assert icon.media_id == "m9"
+    assert icon.url == "https://media-secure-v2.api.yotoplay.com/icons/m9"
+
+
+@respx.mock
+async def test_upload_icon_keeps_url_from_yoto(client) -> None:
+    respx.post(f"{API}/media/displayIcons/user/me/upload").mock(
+        return_value=httpx.Response(
+            200, json={"displayIcon": {"mediaId": "m9", "url": "https://i/m9.png"}}
+        )
+    )
+    assert (await client.upload_icon(b"png", "x.png")).url == "https://i/m9.png"

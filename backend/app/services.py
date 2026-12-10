@@ -14,6 +14,7 @@ from app.db.session import make_engine, make_session_factory
 from app.db.settings_store import DbSettingsStore
 from app.db.token_store import DbTokenStore
 from app.events import EventBroker
+from app.icons.album_art import AlbumArtIcons
 from app.icons.catalog import IconCatalog
 from app.icons.claude import ClaudeKeywordSuggester
 from app.icons.picker import IconPicker
@@ -163,7 +164,10 @@ async def build_services(settings: Settings, stack: AsyncExitStack) -> Services:
         suggester = ClaudeKeywordSuggester(anthropic_client, settings.anthropic_model)
 
     catalog = IconCatalog(yoto, suggester=suggester)
-    picker = IconPicker(catalog, yoto, settings_store, suggester)
+    album_art = (
+        AlbumArtIcons(http, yoto, settings_store) if settings.icon_source == "album_art" else None
+    )
+    picker = IconPicker(catalog, yoto, settings_store, suggester, album_art)
     engine = SyncEngine(sessions, music, yoto, picker)
     return Services(
         settings=settings,

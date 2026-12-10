@@ -14,6 +14,7 @@ log = logging.getLogger(__name__)
 
 RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
 UPLOAD_CHUNK_SIZE = 256 * 1024
+ICON_URL_BASE = "https://media-secure-v2.api.yotoplay.com/icons"
 
 
 async def _read_chunks(path: Path) -> AsyncIterator[bytes]:
@@ -114,7 +115,12 @@ class YotoClient:
             headers={"Content-Type": "image/png"},
         )
         icon = self._json(response, "Uploading an icon")["displayIcon"]
-        return Icon(media_id=str(icon["mediaId"]), title=filename, url=str(icon.get("url", "")))
+        media_id = str(icon["mediaId"])
+        url = icon.get("url")
+        if not isinstance(url, str) or not url.startswith("https://"):
+            # Yoto answers {"url": {}} when it already had this exact image.
+            url = f"{ICON_URL_BASE}/{media_id}"
+        return Icon(media_id=media_id, title=filename, url=url)
 
     async def list_public_icons(self) -> list[Icon]:
         response = await self._request("GET", "/media/displayIcons/user/yoto")

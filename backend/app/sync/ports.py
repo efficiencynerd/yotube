@@ -18,4 +18,6 @@ class YotoGateway(Protocol):
 
 
 class IconChooser(Protocol):
-    async def pick(self, title: str, artist: str, color: str) -> IconChoice | None: ...
+    async def pick(
+        self, title: str, artist: str, color: str, thumbnail_url: str | None = None
+    ) -> IconChoice | None: ...

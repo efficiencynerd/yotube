@@ -249,13 +249,13 @@ class SyncEngine:
             playlist = self._get(session, playlist_id)
             color = playlist.color
             pending = [
-                (t.id, t.title, t.artist)
+                (t.id, t.title, t.artist, t.thumbnail_url)
                 for t in playlist.tracks
                 if t.icon_id is None and not t.icon_manual
             ]
-        for index, (track_id, title, artist) in enumerate(pending, start=1):
+        for index, (track_id, title, artist, thumbnail_url) in enumerate(pending, start=1):
             progress(SyncProgress(playlist_id, "icons", index, len(pending), title))
-            choice = await self._icons.pick(title, artist, color)
+            choice = await self._icons.pick(title, artist, color, thumbnail_url)
             if choice is None:
                 continue
             with self._sessions.begin() as session:

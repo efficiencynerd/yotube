@@ -29,8 +29,13 @@ class SettingsStore(Protocol):
     def set(self, key: str, value: str) -> None: ...
 
 
+class AlbumIconSource(Protocol):
+    async def icon_for(self, thumbnail_url: str | None) -> IconChoice | None: ...
+
+
 class IconPicker:
-    """Chooses a track icon: Claude keywords → title keywords → coloured music note."""
+    """Chooses a track icon: album art (if enabled) → Claude keywords → title keywords →
+    coloured music note."""
 
     def __init__(
         self,
@@ -38,13 +43,24 @@ class IconPicker:
         uploader: IconUploader,
         settings: SettingsStore,
         suggester: KeywordSuggester | None = None,
+        album_art: AlbumIconSource | None = None,
     ) -> None:
         self._catalog = catalog
         self._uploader = uploader
         self._settings = settings
         self._suggester = suggester
+        self._album_art = album_art
 
-    async def pick(self, title: str, artist: str, color: str) -> IconChoice | None:
+    async def pick(
+        self, title: str, artist: str, color: str, thumbnail_url: str | None = None
+    ) -> IconChoice | None:
+        if self._album_art is not None and thumbnail_url:
+            try:
+                if choice := await self._album_art.icon_for(thumbnail_url):
+                    return choice
+            except Exception:
+                log.warning("Album art icon failed for %r", title, exc_info=True)
+
         try:
             icons = await self._catalog.icons()
         except Exception:
