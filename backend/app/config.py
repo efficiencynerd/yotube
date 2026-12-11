@@ -12,6 +12,10 @@ class Settings(BaseSettings):
 
     yoto_client_id: str = ""
     public_url: str = "http://localhost:8080"
+    # Callback URL registered at Yoto. Empty = PUBLIC_URL/auth/callback. Set it to
+    # http://localhost:8080/auth/callback when Yotube runs on another machine (e.g. Home
+    # Assistant): after the Yoto login you paste the address you land on into Yotube.
+    yoto_redirect_uri: str = ""
     # Extra host names the app answers to, comma-separated ("*" turns the check off).
     # Local names (*.local, *.lan, *.home, *.internal), localhost and IP addresses always work.
     allowed_hosts: str = ""
@@ -38,7 +42,7 @@ class Settings(BaseSettings):
 
     @property
     def redirect_uri(self) -> str:
-        return f"{self.public_url.rstrip('/')}/auth/callback"
+        return self.yoto_redirect_uri or f"{self.public_url.rstrip('/')}/auth/callback"
 
 
 @lru_cache

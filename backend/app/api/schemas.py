@@ -125,6 +125,7 @@ class AuthStatus(BaseModel):
 
 class SettingsOut(BaseModel):
     language: Language | None
+    yoto_callback_url: str
     sync_cron: str
     timezone: str
     icon_ai_enabled: bool
@@ -138,3 +139,7 @@ class SettingsUpdate(BaseModel):
 
 class Accepted(BaseModel):
     status: Literal["started"] = "started"
+
+
+class LoginPaste(BaseModel):
+    url: str = Field(min_length=1, max_length=4000)

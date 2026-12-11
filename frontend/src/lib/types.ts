@@ -102,6 +102,7 @@ export interface AuthStatus {
 
 export interface AppSettings {
   language: Locale | null
+  yoto_callback_url: string
   sync_cron: string
   timezone: string
   icon_ai_enabled: boolean

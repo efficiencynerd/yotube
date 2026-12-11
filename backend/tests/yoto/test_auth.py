@@ -9,7 +9,7 @@ import httpx
 import pytest
 import respx
 
-from app.yoto.auth import TokenSet, YotoAuth, make_pkce_pair
+from app.yoto.auth import TokenSet, YotoAuth, make_pkce_pair, parse_callback_url
 from app.yoto.errors import AuthRequired, LoginError
 
 AUTH_BASE = "https://login.yotoplay.com"
@@ -223,3 +223,24 @@ async def test_callback_malformed_payload_is_a_login_error(http) -> None:
     auth = make_auth(http, MemoryStore())
     with pytest.raises(LoginError):
         await auth.handle_callback("code", state_of(auth.authorization_url()))
+
+
+def test_parse_callback_url_reads_code_and_state() -> None:
+    url = "http://localhost:8080/auth/callback?code=abc123&state=xyz"
+    assert parse_callback_url(f"  {url}\n") == ("abc123", "xyz")
+    assert parse_callback_url("localhost:8080/auth/callback?code=a&state=b") == ("a", "b")
+
+
+@pytest.mark.parametrize(
+    "pasted",
+    [
+        "",
+        "http://localhost:8080/auth/callback",
+        "http://localhost:8080/auth/callback?code=abc",
+        "http://localhost:8080/auth/callback?error=access_denied&state=s",
+        "x" * 5000,
+    ],
+)
+def test_parse_callback_url_rejects_unusable_addresses(pasted: str) -> None:
+    with pytest.raises(LoginError):
+        parse_callback_url(pasted)

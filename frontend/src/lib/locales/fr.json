@@ -150,7 +150,12 @@
     "icon_ai_off": "Les icônes sont choisies d'après les titres. Ajoute ANTHROPIC_API_KEY dans ton fichier .env pour des icônes plus pertinentes.",
     "auth_ok": "Connecté à Yoto !",
     "auth_error": "La connexion à Yoto n'a pas fonctionné. Réessaie.",
-    "lan_note": "Connecte-toi à Yoto depuis l'ordinateur qui fait tourner Yotube (la connexion Yoto renvoie vers localhost)."
+    "lan_note": "Connecte-toi à Yoto depuis l'ordinateur qui fait tourner Yotube (la connexion Yoto renvoie vers localhost).",
+    "paste_step_login": "Clique sur Se connecter à Yoto ci-dessus et connecte-toi (ça s'ouvre dans un nouvel onglet).",
+    "paste_step_land": "Tu arrives sur une page qui ne se charge pas. C'est normal : son adresse commence par",
+    "paste_step_copy": "Copie toute l'adresse de cet onglet et colle-la ici.",
+    "paste_label": "Adresse après la connexion Yoto",
+    "paste_submit": "Terminer la connexion"
   },
   "banner": {
     "text": "Yotube n'est pas connecté à ton compte Yoto.",
@@ -171,7 +176,10 @@
     "network": "Impossible de joindre Yotube. Le conteneur tourne-t-il ?",
     "generic": "Une erreur est survenue.",
     "host_not_allowed": "Yotube ne répond pas à cette adresse. Ajoute-la à ALLOWED_HOSTS dans le fichier .env.",
-    "cross_origin": "Cette requête venait d'un autre site et a été bloquée."
+    "cross_origin": "Cette requête venait d'un autre site et a été bloquée.",
+    "login_no_code": "Cette adresse ne contient pas de code de connexion Yoto. Copie l'adresse juste après t'être connecté à Yoto, puis colle-la à nouveau.",
+    "login_cancelled": "La connexion Yoto a été annulée. Clique sur Se connecter à Yoto pour réessayer.",
+    "login_failed": "Yoto n'a pas accepté cette connexion (elle a peut-être expiré). Clique sur Se connecter à Yoto et réessaie."
   },
   "sync_errors": {
     "auth_required": "Yotube n'est pas connecté à Yoto. Connecte-le dans les Réglages.",

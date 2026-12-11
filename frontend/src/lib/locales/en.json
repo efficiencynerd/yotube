@@ -150,7 +150,12 @@
     "icon_ai_off": "Icons are matched from song titles. Add ANTHROPIC_API_KEY to your .env file for smarter icons.",
     "auth_ok": "Connected to Yoto!",
     "auth_error": "The Yoto login did not work. Please try again.",
-    "lan_note": "Log in to Yoto from the computer running Yotube (the Yoto login sends you back to localhost)."
+    "lan_note": "Log in to Yoto from the computer running Yotube (the Yoto login sends you back to localhost).",
+    "paste_step_login": "Click Connect to Yoto above and log in (it opens in a new tab).",
+    "paste_step_land": "You end up on a page that cannot load. That is expected: its address starts with",
+    "paste_step_copy": "Copy the whole address from that tab's address bar and paste it here.",
+    "paste_label": "Address after the Yoto login",
+    "paste_submit": "Finish connecting"
   },
   "banner": {
     "text": "Yotube is not connected to your Yoto account.",
@@ -171,7 +176,10 @@
     "network": "Cannot reach Yotube. Is the container running?",
     "generic": "Something went wrong.",
     "host_not_allowed": "Yotube does not answer to this address. Add it to ALLOWED_HOSTS in the .env file.",
-    "cross_origin": "This request came from another website and was blocked."
+    "cross_origin": "This request came from another website and was blocked.",
+    "login_no_code": "This address has no Yoto login code. Copy the address right after logging in to Yoto, then paste it again.",
+    "login_cancelled": "The Yoto login was cancelled. Click Connect to Yoto to try again.",
+    "login_failed": "Yoto did not accept this login (it may have expired). Click Connect to Yoto and try again."
   },
   "sync_errors": {
     "auth_required": "Yotube is not connected to Yoto. Connect it in Settings.",

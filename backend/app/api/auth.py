@@ -4,7 +4,8 @@ from fastapi import APIRouter, Response
 from fastapi.responses import RedirectResponse
 
 from app.api.deps import ApiProblem, ServicesDep
-from app.api.schemas import AuthStatus
+from app.api.schemas import AuthStatus, LoginPaste
+from app.yoto.auth import PastedUrlError, parse_callback_url
 from app.yoto.errors import LoginError
 
 log = logging.getLogger(__name__)
@@ -45,6 +46,21 @@ async def callback(
         log.warning("Yoto login failed: unexpected %s", type(exc).__name__)
         return RedirectResponse("/#/settings?auth=error", status_code=303)
     return RedirectResponse("/#/settings?auth=ok", status_code=303)
+
+
+@router.post("/api/auth/complete", status_code=204)
+async def complete_login(body: LoginPaste, services: ServicesDep) -> Response:
+    """Finish a login from the callback address pasted by the user."""
+    try:
+        code, state = parse_callback_url(body.url)
+    except PastedUrlError as exc:
+        raise ApiProblem(400, exc.code, str(exc)) from exc
+    try:
+        await services.auth.handle_callback(code, state)
+    except LoginError as exc:
+        log.warning("Yoto login failed: %s", exc)
+        raise ApiProblem(400, "login_failed", str(exc)) from exc
+    return Response(status_code=204)
 
 
 @router.post("/api/auth/logout", status_code=204)

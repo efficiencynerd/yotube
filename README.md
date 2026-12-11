@@ -90,6 +90,7 @@ needs to download from YouTube, is about 100 MB). To build it yourself instead:
 |---|---|---|
 | `YOTO_CLIENT_ID` | — | **Required.** Client ID from dashboard.yoto.dev |
 | `PUBLIC_URL` | `http://localhost:8080` | URL used to open Yotube; the callback `PUBLIC_URL/auth/callback` must be registered at Yoto |
+| `YOTO_REDIRECT_URI` | empty | Callback URL registered at Yoto, if not `PUBLIC_URL/auth/callback`. Set `http://localhost:8080/auth/callback` when Yotube runs on another machine: after the Yoto login, paste the address you land on into **Settings** |
 | `ANTHROPIC_API_KEY` | empty | Enables icon picking by Claude (a few cents per month) |
 | `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Model used for icon picking |
 | `ICON_SOURCE` | `library` | `album_art` makes each new song's icon from its album art (16×16, colours boosted); `library` picks from Yoto's icon library. Album art falls back to the library when a song has no thumbnail |

@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, Protocol
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlparse
 
 import httpx
 
@@ -16,6 +16,35 @@ from app.yoto.errors import AuthRequired, LoginError
 REFRESH_MARGIN = timedelta(seconds=60)
 LOGIN_TTL = timedelta(minutes=15)
 MAX_PENDING_LOGINS = 10
+
+
+MAX_PASTED_URL_LENGTH = 4000
+
+
+class PastedUrlError(LoginError):
+    """A pasted callback address cannot finish the login; `code` says why."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def parse_callback_url(pasted: str) -> tuple[str, str]:
+    """Read `code` and `state` from the address the browser landed on after the Yoto login.
+
+    Used when Yoto redirects to a callback that does not reach Yotube (e.g. localhost on
+    another computer): the user copies the address bar into Yotube instead.
+    """
+    text = pasted.strip()
+    if not text or len(text) > MAX_PASTED_URL_LENGTH:
+        raise PastedUrlError("login_no_code", "Paste the full address from the address bar")
+    query = parse_qs(urlparse(text if "://" in text else f"http://{text}").query)
+    if "error" in query:
+        raise PastedUrlError("login_cancelled", "The Yoto login was cancelled or refused")
+    code, state = query.get("code", [""])[0], query.get("state", [""])[0]
+    if not code or not state:
+        raise PastedUrlError("login_no_code", "This address has no Yoto login code")
+    return code, state
 
 
 @dataclass(frozen=True)

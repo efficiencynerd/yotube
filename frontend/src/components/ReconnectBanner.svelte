@@ -4,7 +4,7 @@
 
 <div class="banner" role="alert">
   <span>{t('banner.text')}</span>
-  <a class="btn btn-primary" href="/api/auth/login">{t('banner.action')}</a>
+  <a class="btn btn-primary" href="#/settings">{t('banner.action')}</a>
 </div>
 
 <style>

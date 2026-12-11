@@ -13,6 +13,38 @@
 
   let settings = $state<AppSettings | null>(null)
   let error = $state<string | null>(null)
+  // When Yoto's callback is not this Yotube (e.g. localhost while Yotube runs on Home
+  // Assistant), the login ends on a page that cannot load: the user pastes its address here.
+  let pasted = $state('')
+  let completing = $state(false)
+  let pasteError = $state<string | null>(null)
+  let justConnected = $state(false)
+
+  const manualLogin = $derived(settings !== null && callbackIsElsewhere(settings.yoto_callback_url))
+
+  function callbackIsElsewhere(callback: string): boolean {
+    try {
+      return new URL(callback).host !== window.location.host
+    } catch {
+      return false
+    }
+  }
+
+  async function completeLogin(event: SubmitEvent) {
+    event.preventDefault()
+    completing = true
+    pasteError = null
+    try {
+      await api.completeLogin(pasted.trim())
+      pasted = ''
+      justConnected = true
+      await load()
+    } catch (e) {
+      pasteError = errorMessage(e)
+    } finally {
+      completing = false
+    }
+  }
 
   async function load() {
     try {
@@ -41,7 +73,7 @@
 <section class="stack narrow">
   <div class="page-head"><h1>{t('settings.title')}</h1></div>
 
-  {#if params.auth === 'ok'}<p class="notice row">
+  {#if params.auth === 'ok' || justConnected}<p class="notice row">
       <Glyph name="check-circle" />
       {t('settings.auth_ok')}
     </p>{/if}
@@ -58,8 +90,40 @@
         <div><button class="btn" onclick={disconnect}>{t('settings.disconnect')}</button></div>
       {:else}
         <p class="row"><span class="dot"></span>{t('settings.disconnected')}</p>
-        <div><a class="btn btn-primary" href="/api/auth/login">{t('settings.connect')}</a></div>
-        <p class="muted small">{t('settings.lan_note')}</p>
+        {#if manualLogin}
+          <div>
+            <a class="btn btn-primary" href="/api/auth/login" target="_blank" rel="noopener"
+              >{t('settings.connect')}</a
+            >
+          </div>
+          <form class="stack paste" onsubmit={completeLogin}>
+            <ol class="stack steps">
+              <li>{t('settings.paste_step_login')}</li>
+              <li>
+                {t('settings.paste_step_land')} <code>{settings.yoto_callback_url}</code>
+              </li>
+              <li>{t('settings.paste_step_copy')}</li>
+            </ol>
+            <input
+              class="input"
+              type="url"
+              required
+              autocomplete="off"
+              placeholder={settings.yoto_callback_url + '?code=…'}
+              aria-label={t('settings.paste_label')}
+              bind:value={pasted}
+            />
+            {#if pasteError}<p class="error-box">{pasteError}</p>{/if}
+            <div>
+              <button class="btn btn-primary" type="submit" disabled={completing || !pasted.trim()}
+                >{t('settings.paste_submit')}</button
+              >
+            </div>
+          </form>
+        {:else}
+          <div><a class="btn btn-primary" href="/api/auth/login">{t('settings.connect')}</a></div>
+          <p class="muted small">{t('settings.lan_note')}</p>
+        {/if}
       {/if}
     </div>
 
@@ -125,5 +189,12 @@
   }
   .small {
     font-size: 0.85rem;
+  }
+  .steps {
+    margin: 0;
+    padding-left: 1.4em;
+  }
+  .paste code {
+    overflow-wrap: anywhere;
   }
 </style>

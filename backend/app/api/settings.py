@@ -16,6 +16,7 @@ def _settings(services: Services) -> SettingsOut:
     language = cast(Language, stored) if stored in get_args(Language) else None
     return SettingsOut(
         language=language,
+        yoto_callback_url=services.settings.redirect_uri,
         sync_cron=services.settings.sync_cron,
         timezone=services.settings.tz,
         icon_ai_enabled=services.icon_ai_enabled,

@@ -53,6 +53,7 @@ const q = encodeURIComponent
 export const api = {
   authStatus: () => request<AuthStatus>('GET', '/api/auth/status'),
   logout: () => request<void>('POST', '/api/auth/logout'),
+  completeLogin: (url: string) => request<void>('POST', '/api/auth/complete', { url }),
   search: (query: string) => request<TrackInfo[]>('GET', `/api/search?q=${q(query)}`),
   previewPlaylist: (url: string) =>
     request<PlaylistPreview>('GET', `/api/youtube/playlist?url=${q(url)}`),

@@ -105,3 +105,35 @@ def test_yoto_http_errors_are_a_502(client, services) -> None:
     services.yoto.list_public_icons = fail
     response = client.get("/api/icons?q=lion")
     assert (response.status_code, response.json()["code"]) == (502, "yoto_error")
+
+
+def test_complete_login_from_pasted_address(client, services) -> None:
+    pasted = "http://localhost:8080/auth/callback?code=c2&state=s2"
+    assert client.post("/api/auth/complete", json={"url": pasted}).status_code == 204
+    assert services.auth.callbacks == [("c2", "s2")]
+
+
+def test_complete_login_rejects_address_without_code(client, services) -> None:
+    response = client.post("/api/auth/complete", json={"url": "http://localhost:8080/"})
+    assert response.status_code == 400
+    assert response.json()["code"] == "login_no_code"
+    assert services.auth.callbacks == []
+
+
+def test_settings_report_the_callback_url(client) -> None:
+    url = client.get("/api/settings").json()["yoto_callback_url"]
+    assert url == "http://localhost:8080/auth/callback"
+
+
+def test_redirect_uri_setting_overrides_public_url(tmp_path) -> None:
+    from app.config import Settings
+
+    settings = Settings(
+        data_dir=tmp_path,
+        public_url="http://192.168.1.5:8080",
+        yoto_redirect_uri="http://localhost:8080/auth/callback",
+    )
+    assert settings.redirect_uri == "http://localhost:8080/auth/callback"
+    assert Settings(data_dir=tmp_path, public_url="http://nas:8080/").redirect_uri == (
+        "http://nas:8080/auth/callback"
+    )
