@@ -29,6 +29,16 @@ Yotube is a small self-hosted web app (one Docker container) for parents with a 
 
 > Yotube is a personal project, not affiliated with Yoto or YouTube.
 
+> **This fork** of [kinsoi/yotube](https://github.com/kinsoi/yotube) adds song icons made from
+> album art (`ICON_SOURCE=album_art`), a Yoto login that works when Yotube runs on another
+> machine (`YOTO_REDIRECT_URI`), and a Home Assistant add-on.
+
+## Home Assistant
+
+Add the repository `https://github.com/efficiencynerd/home-assistant-addons` in
+**Settings → Add-ons → Add-on Store → ⋮ → Repositories**, install **Yotube**, and follow its
+Documentation tab. Details: [home-assistant-addons](https://github.com/efficiencynerd/home-assistant-addons).
+
 ## How it works
 
 ```
